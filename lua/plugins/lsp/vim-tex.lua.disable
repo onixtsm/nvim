@@ -1,10 +1,12 @@
 return {
   "lervag/vimtex",
-  enable = false,
+  enable = true,
   lazy = false,     -- we don't want to lazy load VimTeX
+  ft = { "tex", "latex" },
   -- tag = "v2.15", -- uncomment to pin to a specific release
   config = function()
     -- VimTeX configuration goes here, e.g.
     vim.g.vimtex_view_method = "zathura"
+    vim.g.vimtex_compiler_latexmk = { continuous = 0 }
   end
 }

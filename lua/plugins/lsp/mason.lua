@@ -5,7 +5,6 @@ return {
         "williamboman/mason-lspconfig.nvim",
         "WhoIsSethDaniel/mason-tool-installer.nvim",
         "hrsh7th/cmp-nvim-lsp",
-        "neovim/nvim-lspconfig",
         -- "saghen/blink.cmp",
     },
     config = function()
@@ -23,7 +22,7 @@ return {
         -- enable mason and configure icons
 
         mason_lspconfig.setup({
-            automatic_enable = false,
+            automatic_enable = true,
             -- servers for mason to install
             ensure_installed = {
                 "lua_ls",

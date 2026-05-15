@@ -52,7 +52,7 @@ vim.opt.mouse = "a"
 
 vim.g.editorconfig = true
 
- -- Autosave on FocusLost
+-- Autosave on FocusLost
 vim.api.nvim_create_autocmd("FocusLost", {
   callback = function()
     local buf = vim.api.nvim_get_current_buf()
@@ -63,4 +63,10 @@ vim.api.nvim_create_autocmd("FocusLost", {
       vim.api.nvim_command("silent! write")
     end
   end
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(ev)
+    pcall(vim.treesitter.start, ev.buf)
+  end,
 })

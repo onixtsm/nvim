@@ -83,13 +83,13 @@ return {
     -- as mason setup_handlers is deprecated & its causing issues with lsp settings
     --
     -- Setup servers
-    local lspconfig = require("lspconfig")
+
     local cmp_nvim_lsp = require("cmp_nvim_lsp")
     local capabilities = cmp_nvim_lsp.default_capabilities()
 
     -- Config lsp servers here
     -- lua_ls
-    lspconfig.lua_ls.setup({
+    vim.lsp.config("lua_ls", {
       capabilities = capabilities,
       settings = {
         Lua = {
@@ -109,7 +109,7 @@ return {
       },
     })
     -- emmet_ls
-    lspconfig.emmet_ls.setup({
+    vim.lsp.config("emmet_ls", {
       capabilities = capabilities,
       filetypes = {
         "html",
@@ -124,7 +124,7 @@ return {
     })
 
     -- emmet_language_server
-    lspconfig.emmet_language_server.setup({
+    vim.lsp.config("emmet_language_server", {
       capabilities = capabilities,
       filetypes = {
         "css",
@@ -152,12 +152,11 @@ return {
     })
 
     -- ts_ls (replaces tsserver)
-    lspconfig.ts_ls.setup({
+    vim.lsp.config("ts_ls", {
       capabilities = capabilities,
       root_dir = function(fname)
-        local util = lspconfig.util
-        return not util.root_pattern("deno.json", "deno.jsonc")(fname)
-            and util.root_pattern("tsconfig.json", "package.json", "jsconfig.json", ".git")(fname)
+        return not vim.fs.root(0, {"deno.json", "deno.jsonc"})(fname)
+            and vim.fs.root(0, {"tsconfig.json", "package.json", "jsconfig.json", ".git"})(fname)
       end,
       single_file_support = false,
       init_options = {
@@ -168,15 +167,14 @@ return {
       },
     })
 
-    lspconfig.clangd.setup({
+    vim.lsp.config("clangd", {
       cmd = {
         "clangd",
-        "--log=verbose",
         "--background-index",
         "--clang-tidy",
-        "--header-insertion=iwyu",
+        "--header-insertion=never",
         "--completion-style=detailed",
-        "--function-arg-placeholders",
+        "--function-arg-placeholders=1",
         "--fallback-style=llvm",
       },
       init_options = {
@@ -185,14 +183,24 @@ return {
         clangdFileStatus = true,
       }
     })
-    util = require("lspconfig/util")
 
-    lspconfig.gopls.setup({
+
+    vim.lsp.config("gopls", {
       cmd = {"gopls"},
       filetypes = {"go", "gomod", "gowork", "gotmpl"},
-      root_dir = util.root_pattern("go.work", "go.mod", ".git")
+      root_dir = vim.fs.root(0, {"go.work", "go.mod", ".git"})
     })
 
+    vim.lsp.config("dafny", {
+      capabilities = capabilities,
+       cmd = { 'dafny', 'server', '--error-limit 0' },
+       filetypes = { 'dfy', 'dafny' },
+       root_markers = { '.git' },
+    })
+
+    vim.lsp.config("texlab", {
+      capabilities = capabilities,
+    })
 
 
     -- HACK: If using Blink.cmp Configure all LSPs here
