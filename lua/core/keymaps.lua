@@ -68,3 +68,49 @@ end, { desc = "Toggle LSP diagnostics" })
 
 vim.keymap.set("n", "j", "gj", opts)
 vim.keymap.set("n", "k", "gk", opts)
+
+
+local function open_corresponding_file(command)
+  local file = vim.api.nvim_buf_get_name(0)
+
+  local ext = file:match("%.([^%.]+)$")
+
+  local pairs = {
+    h = { "c", "cpp" },
+    c = { "h" },
+    cpp = { "h" },
+  }
+
+  if not pairs[ext] then
+    return
+  end
+
+  local dir = vim.fn.fnamemodify(file, ":h")
+  local base = vim.fn.fnamemodify(file, ":t:r")
+
+  for _, target_ext in ipairs(pairs[ext]) do
+    local target = dir .. "/" .. base .. "." .. target_ext
+
+    if vim.fn.filereadable(target) == 1 then
+      vim.cmd(command .. vim.fn.fnameescape(target))
+      return
+    end
+  end
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "h", "c", "cpp" },
+  callback = function(ev)
+    vim.keymap.set("n", "<leader>h", function()
+      open_corresponding_file("edit")
+    end, { buffer = ev.buf, desc = "Switch source/header", })
+
+    vim.keymap.set("n", "<leader>vh", function()
+      open_corresponding_file("vs")
+    end, { buffer = ev.buf, desc = "Vertical split source/header", })
+
+    vim.keymap.set("n", "<leader>sh", function()
+      open_corresponding_file("sp")
+    end, { buffer = ev.buf, desc = "Horizontal split source/header", })
+  end
+})

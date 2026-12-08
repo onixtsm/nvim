@@ -26,6 +26,15 @@ return {
           },
         },
       },
+      file_ignore_patterns = {
+        "%.a",
+        "%.o",
+        "%.obj",
+        "%.so",
+        "%.bin",
+        "^build/",
+        "%.elf"
+      },
       extensions = {
       },
     })
