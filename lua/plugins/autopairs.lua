@@ -1,24 +1,10 @@
-return {
-  "windwp/nvim-autopairs",
-  event = { "InsertEnter" },
-  dependencies = {
-      "hrsh7th/nvim-cmp",
+-- blink.cmp adds brackets after accepting functions itself, so the old
+-- nvim-cmp "confirm_done" integration is gone.
+require("nvim-autopairs").setup({
+  check_ts = true,
+  ts_config = {
+    lua = { "strings" },
+    javascript = { "template_strings" },
+    java = false,
   },
-  config = function()
-    local autopairs = require("nvim-autopairs")
-
-    autopairs.setup({
-      check_ts = true,
-      ts_config = {
-        lua = { "strings" },
-        javascript = { "template_strings" },
-        java = false
-      },
-    })
-    local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-
-    local cmp = require("cmp")
-
-    cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
-  end
-}
+})

@@ -1,48 +1,29 @@
-return {
-  {
-    "nvim-treesitter/nvim-treesitter",
-    branch = "main",
-    lazy = false,
-    build = ":TSUpdate",
-    config = function()
-      local ts = require("nvim-treesitter")
+-- nvim-treesitter `main` is a rewrite: it only installs parsers. Highlighting is
+-- started per buffer below (this replaces the FileType autocmd that was in options.lua).
+require("nvim-treesitter").setup({})
 
-      local parsers = {
-        "json", "javascript", "typescript", "tsx",
-        "go", "yaml", "html", "css", "python",
-        "http", "markdown", "markdown_inline", "bash",
-        "lua", "vim", "gitignore", "query", "vimdoc",
-        "c", "java", "make", "disassembly", "matlab",
-        "nasm", "tcl", "vhdl",
-      }
+-- Installed asynchronously; parsers that are already present are skipped.
+require("nvim-treesitter").install({
+  "json", "javascript", "typescript", "tsx",
+  "go", "yaml", "html", "css", "python",
+  "http", "markdown", "markdown_inline", "bash",
+  "lua", "vim", "gitignore", "query", "vimdoc",
+  "c", "java", "make", "disassembly", "matlab",
+  "nasm", "tcl", "vhdl",
+})
 
-      for _, parser in ipairs(parsers) do
-        ts.install(parser)
-      end
-    end,
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("user-treesitter-start", { clear = true }),
+  callback = function(ev)
+    pcall(vim.treesitter.start, ev.buf) -- quietly skips filetypes without a parser
+  end,
+})
+
+-- Auto close/rename html-ish tags
+require("nvim-ts-autotag").setup({
+  opts = {
+    enable_close = true,
+    enable_rename = true,
+    enable_close_on_slash = false,
   },
--- NOTE: js,ts,jsx,tsx Auto Close Tags
-  {
-    "windwp/nvim-ts-autotag",
-    enabled = true,
-    ft = { "html", "xml", "javascript", "typescript", "javascriptreact", "typescriptreact", "svelte" },
-    config = function()
-      -- Independent nvim-ts-autotag setup
-      require("nvim-ts-autotag").setup({
-        opts = {
-          enable_close = true,             -- Auto-close tags
-          enable_rename = true,            -- Auto-rename pairs
-          enable_close_on_slash = false,   -- Disable auto-close on trailing `</`
-        },
-        per_filetype = {
-          ["html"] = {
-            enable_close = true,   -- Disable auto-closing for HTML
-          },
-          ["typescriptreact"] = {
-            enable_close = true,   -- Explicitly enable auto-closing (optional, defaults to `true`)
-          },
-        },
-      })
-    end,
-  },
-}
+})

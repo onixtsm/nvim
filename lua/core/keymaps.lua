@@ -32,12 +32,14 @@ vim.keymap.set("n", "x", '"_x', opts)
 vim.keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
   { desc = "Replace word cursor is on globally" })
 
+vim.keymap.set("n", "gf", "gF")
+
 -- Hightlight yanking
 vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlight when yanking (copying) text",
   group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 
@@ -51,7 +53,7 @@ vim.keymap.set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" })
 vim.keymap.set("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close current split" })
 
 vim.keymap.set("n", "<leader>fp", function()
-  local filePath = vim.fn.expand("%:/")                -- Gets the file path relative to the home directory
+  local filePath = vim.fn.expand("%:~")                -- Gets the file path relative to the home directory
   vim.fn.setreg("+", filePath)                         -- Copy the file path to the clipboard register
   print("File path copied to clipboard: " .. filePath) -- Optional: print message to confirm
 end, { desc = "Copy file path to clipboard" })
@@ -75,24 +77,24 @@ local function open_corresponding_file(command)
 
   local ext = file:match("%.([^%.]+)$")
 
-  local pairs = {
+  local counterparts = {
     h = { "c", "cpp" },
     c = { "h" },
     cpp = { "h" },
   }
 
-  if not pairs[ext] then
+  if not counterparts[ext] then
     return
   end
 
   local dir = vim.fn.fnamemodify(file, ":h")
   local base = vim.fn.fnamemodify(file, ":t:r")
 
-  for _, target_ext in ipairs(pairs[ext]) do
+  for _, target_ext in ipairs(counterparts[ext]) do
     local target = dir .. "/" .. base .. "." .. target_ext
 
     if vim.fn.filereadable(target) == 1 then
-      vim.cmd(command .. vim.fn.fnameescape(target))
+      vim.cmd(command .. " " .. vim.fn.fnameescape(target))
       return
     end
   end
@@ -114,3 +116,14 @@ vim.api.nvim_create_autocmd("FileType", {
     end, { buffer = ev.buf, desc = "Horizontal split source/header", })
   end
 })
+
+-- Swap things around
+vim.keymap.set("n", "<leader>ml", function()
+  require("core.swap").word(1)
+end, { desc = "Swap word with next word" })
+vim.keymap.set("n", "<leader>mh", function()
+  require("core.swap").word(-1)
+end, { desc = "Swap word with previous word" })
+vim.keymap.set("n", "<leader>me", function()
+  require("core.swap").expression()
+end, { desc = "Swap left and right of operator (= + - * / < > ...)" })
